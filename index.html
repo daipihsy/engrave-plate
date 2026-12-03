@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>洗漱包刻字制版</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#EFE6D8;color:#3A332D;font:15px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+header{padding:18px 24px 6px}header small{letter-spacing:.25em;color:#B5653E;font-weight:700;font-size:12px}
+header h1{font-size:24px;font-weight:700}header p{color:#7A6F64;font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:20px;padding:12px 24px 40px;align-items:start}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.tile{border:2px solid transparent;border-radius:14px;overflow:hidden;background:#FBF7F0;cursor:pointer;text-align:left;font:inherit;color:inherit;box-shadow:0 2px 8px rgba(60,45,30,.08)}
+.tile.on{border-color:#B5653E}.tile .lea{aspect-ratio:440/260}
+.tile .cap{padding:6px 10px 8px;font-size:13px;font-weight:600}.tile .cap b{color:#B5653E;margin-right:6px}
+.tile .cap span{float:right;font-size:11px;background:#E3EAE0;color:#55705A;padding:1px 8px;border-radius:10px;font-weight:400}
+.lea{background-color:var(--lea);background-image:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.10),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(0,0,0,.28),transparent 60%);box-shadow:inset 0 0 30px rgba(0,0,0,.35);display:flex}
+.lea svg{width:100%;height:100%;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
+#editor{position:sticky;top:12px;background:#FBF7F0;border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(60,45,30,.10)}
+#dtitle{font-size:20px}#dcn{color:#7A6F64;font-size:13px;margin-bottom:10px}
+.big{border-radius:12px;aspect-ratio:440/260;overflow:hidden;align-items:center;justify-content:center}
+.prod{background:#fff;border:1px solid #ddd;display:flex;padding:14px}.prod svg{max-width:100%;max-height:100%}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#leathers button{border:0;color:#F3E6CF;font-size:12px;padding:4px 10px;border-radius:12px;cursor:pointer}
+#fields label,.opts label{display:block;font-size:13px;color:#5E554C;margin:8px 0}
+input:not([type=radio]):not([type=checkbox]):not([type=range]):not([type=file]),select{display:block;width:100%;margin-top:3px;padding:8px 10px;border:1px solid #D8CCBB;border-radius:8px;font-size:16px;background:#fff}
+input[type=range]{width:100%}label.chk{display:flex!important;gap:6px;align-items:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#size{font-size:12px;color:#7A6F64}#warn{color:#B3261E;font-size:13px;min-height:1em}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btns button{flex:1;padding:10px;border:0;border-radius:10px;background:#B5653E;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.btns button.ghost{background:#E6DACA;color:#3A332D}.btns button:disabled{opacity:.4;cursor:not-allowed}
+.note{font-size:12px;color:#8A7F74;margin-top:10px}
+#loading{padding:40px;text-align:center;color:#7A6F64}
+@media(max-width:900px){main{grid-template-columns:1fr}#editor{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <small>THEGRAVELSCO · TOILETRY BAG</small>
+  <h1>刻字制版</h1>
+  <p>左边选图案 → 右边填顾客的内容 → 下载生产稿发给工厂。生产稿是黑色、文字已转曲线，工厂电脑不用装字体。</p>
+</header>
+<div id="loading">字体加载中…</div>
+<main>
+  <section id="gallery"></section>
+  <aside id="editor">
+    <h2 id="dtitle"></h2>
+    <div id="dcn"></div>
+    <div class="row">
+      <label><input type="radio" name="mode" value="gold" checked> 效果预览</label>
+      <label><input type="radio" name="mode" value="prod"> 生产稿</label>
+      <span id="leathers"></span>
+    </div>
+    <div id="preview" class="lea big"></div>
+    <div class="row"><span id="size"></span></div>
+    <div id="warn"></div>
+    <div id="fields"></div>
+    <div class="opts">
+      <label>订单号<input id="order" placeholder="例 3456789012"></label>
+      <label>刻字区 宽 mm<input id="mm" type="number" value="90" min="10" max="300"></label>
+      <label>刻字区 高 mm<input id="mmh" type="number" value="60" min="10" max="300"></label>
+      <label>PNG 精度<select id="dpi"><option value="300">300 dpi</option><option value="600" selected>600 dpi</option><option value="1000">1000 dpi</option></select></label>
+    </div>
+    <div class="btns">
+      <button id="dlsvg" class="exp">下载 SVG（矢量）</button>
+      <button id="dlpng" class="exp">下载 PNG</button>
+      <button id="copy" class="exp ghost">复制图片</button>
+      <button id="reset" class="ghost">恢复示例</button>
+    </div>
+    <p class="note">名字太长会自动缩小放得下。刻字区填工厂能刻的最大宽高（现在默认 90×60mm，问到工厂尺寸后改），图案会等比放到最大。字体：Playfair Display / Cinzel / Great Vibes / Mr Dafoe / Montserrat / Bebas Neue（OFL）、Yellowtail（Apache 2.0），均可商用。</p>
+  </aside>
+</main>
+<script src="vendor/opentype.min.js"></script>
+<script src="icons.js"></script>
+<script src="designs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
